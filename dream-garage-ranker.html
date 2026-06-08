@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="theme-color" content="#1e0a3c"/>
+  <title>Dream Garage Ranker</title>
+  <link rel="manifest" id="manifest-placeholder"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1025 50%, #0d1a2e 100%);
+      font-family: Georgia, serif;
+      color: #e8e0f0;
+    }
+    header {
+      background: linear-gradient(90deg, #1e0a3c, #0a1a3c);
+      border-bottom: 2px solid #7c3aed;
+      padding: 20px 16px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    header .subtitle { font-size: 10px; letter-spacing: 5px; color: #a78bfa; text-transform: uppercase; margin-bottom: 3px; }
+    header h1 { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+    .add-btn {
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    }
+    .main { max-width: 600px; margin: 0 auto; padding: 20px 12px 40px; }
+
+    /* FORM */
+    .form-card {
+      background: rgba(30,10,60,0.97);
+      border: 1.5px solid #7c3aed;
+      border-radius: 18px; padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 40px rgba(124,58,237,0.25);
+    }
+    .form-card h2 { font-size: 17px; color: #c4b5fd; margin-bottom: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 11px; color: #a78bfa; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%; background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(124,58,237,0.4); border-radius: 8px;
+      padding: 10px 12px; color: #e8e0f0; font-size: 14px;
+      outline: none; font-family: inherit;
+    }
+    input[type=range] { padding: 8px 0; background: transparent; border: none; accent-color: #7c3aed; }
+    input[type=file] { cursor: pointer; font-size: 13px; }
+    select option { background: #1e0a3c; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #a78bfa; margin-top: 2px; }
+    .preview-img { margin-top: 8px; height: 70px; border-radius: 8px; object-fit: cover; border: 1px solid #7c3aed; }
+    .form-btns { display: flex; gap: 10px; margin-top: 20px; }
+    .save-btn {
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #fff; border: none; border-radius: 9px;
+      padding: 11px 24px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .cancel-btn {
+      background: rgba(255,255,255,0.07); color: #c4b5fd;
+      border: 1px solid #7c3aed; border-radius: 9px;
+      padding: 11px 18px; font-size: 14px; cursor: pointer;
+    }
+
+    /* EMPTY STATE */
+    .empty { text-align: center; padding: 70px 20px; color: #6b5fa0; }
+    .empty .icon { font-size: 52px; margin-bottom: 14px; }
+    .empty .title { font-weight: 700; font-size: 19px; color: #a78bfa; margin-bottom: 6px; }
+    .empty p { font-size: 14px; }
+
+    /* RANK LABEL */
+    .rank-label { font-size: 10px; letter-spacing: 4px; color: #a78bfa; text-transform: uppercase; margin-bottom: 16px; }
+
+    /* CAR CARD */
+    .car-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 14px 14px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .car-card.top {
+      background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(59,130,246,0.10));
+      border: 1.5px solid #7c3aed;
+      box-shadow: 0 4px 24px rgba(124,58,237,0.2);
+    }
+    .rank-badge { font-size: 26px; min-width: 36px; text-align: center; }
+    .rank-num { font-size: 16px; color: #6b5fa0; min-width: 36px; text-align: center; font-weight: 700; }
+    .car-thumb {
+      width: 62px; height: 46px; border-radius: 8px; overflow: hidden;
+      background: rgba(255,255,255,0.05); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.1); font-size: 24px;
+    }
+    .car-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .car-info { flex: 1; min-width: 0; }
+    .car-name { font-weight: 800; font-size: 15px; color: #fff; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .car-details { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: #a78bfa; }
+    .score-block { text-align: center; min-width: 50px; }
+    .score-num { font-size: 18px; font-weight: 900; }
+    .score-word { font-size: 9px; color: #6b5fa0; letter-spacing: 1px; }
+    .score-bar-bg { margin-top: 4px; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.1); width: 46px; }
+    .score-bar-fill { height: 100%; border-radius: 3px; }
+    .card-actions { display: flex; flex-direction: column; gap: 5px; }
+    .edit-btn { background: rgba(124,58,237,0.2); color: #c4b5fd; border: 1px solid #7c3aed; border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+    .del-btn { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); border-radius: 6px; padding: 5px 10px; font-size: 11px; cursor: pointer; }
+
+    /* LEGEND */
+    .legend {
+      margin-top: 24px; padding: 12px 16px;
+      background: rgba(255,255,255,0.03); border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 11px; color: #6b5fa0;
+      display: flex; gap: 14px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="subtitle">First Car</div>
+    <h1>🚗 Dream Garage Ranker</h1>
+  </div>
+  <button class="add-btn" onclick="openForm()">+ Add Car</button>
+</header>
+
+<div class="main">
+
+  <!-- FORM -->
+  <div class="form-card" id="formCard" style="display:none">
+    <h2 id="formTitle">➕ Add a Car</h2>
+    <div class="form-grid">
+      <div class="full">
+        <label>Car Name *</label>
+        <input type="text" id="fName" placeholder="e.g. Honda Civic 2018"/>
+      </div>
+      <div>
+        <label>Projected Used Price ($)</label>
+        <input type="number" id="fPrice" placeholder="e.g. 12000"/>
+      </div>
+      <div>
+        <label>Looks: <span id="looksVal">5</span>/10</label>
+        <input type="range" min="1" max="10" value="5" id="fLooks" oninput="document.getElementById('looksVal').textContent=this.value"/>
+        <div class="range-labels"><span>1 😬</span><span>10 😍</span></div>
+      </div>
+      <div>
+        <label>Reliability</label>
+        <select id="fRel">
+          <option>Unknown</option><option>Low</option><option selected>Medium</option><option>High</option><option>Excellent</option>
+        </select>
+      </div>
+      <div>
+        <label>Insurance Cost</label>
+        <select id="fIns">
+          <option>Unknown</option><option>Very High</option><option>High</option><option selected>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Photo (optional)</label>
+        <input type="file" accept="image/*" id="fImg" onchange="handleImage(this)"/>
+        <img id="imgPreview" class="preview-img" style="display:none"/>
+      </div>
+    </div>
+    <div class="form-btns">
+      <button class="save-btn" onclick="submitForm()">Add Car</button>
+      <button class="cancel-btn" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="carList"></div>
+
+</div>
+
+<script>
+  const WEIGHTS = { reliability: 0.40, looks: 0.30, price: 0.20, insurance: 0.10 };
+  const REL = ["Unknown","Low","Medium","High","Excellent"];
+  const INS = ["Unknown","Very High","High","Medium","Low"];
+  let cars = JSON.parse(localStorage.getItem('dreamCars') || '[]');
+  let editingIdx = null;
+  let pendingImage = null;
+
+  function save() { localStorage.setItem('dreamCars', JSON.stringify(cars)); }
+
+  function scoreColor(s) {
+    if (s >= 0.75) return "#4ade80";
+    if (s >= 0.5) return "#facc15";
+    return "#f87171";
+  }
+
+  function calcScore(car) {
+    const prices = cars.map(c => Number(c.price)||0);
+    const minP = Math.min(...prices), maxP = Math.max(...prices);
+    const priceNorm = maxP===minP ? 0.5 : 1 - ((Number(car.price)||0) - minP)/(maxP - minP);
+    const looksNorm = (Number(car.looks)||5)/10;
+    const relNorm = REL.indexOf(car.reliability)/4;
+    const insNorm = INS.indexOf(car.insurance)/4;
+    return relNorm*WEIGHTS.reliability + looksNorm*WEIGHTS.looks + priceNorm*WEIGHTS.price + insNorm*WEIGHTS.insurance;
+  }
+
+  function getRanked() {
+    return [...cars].map((c,i)=>({...c, origIdx:i, score:calcScore(c)})).sort((a,b)=>b.score-a.score);
+  }
+
+  function render() {
+    const list = document.getElementById('carList');
+    if (cars.length === 0) {
+      list.innerHTML = `<div class="empty"><div class="icon">🚗</div><div class="title">No cars yet!</div><p>Hit <strong>+ Add Car</strong> to start your list.</p></div>`;
+      return;
+    }
+    const ranked = getRanked();
+    const medals = ["🥇","🥈","🥉"];
+    let html = `<div class="rank-label">Ranked by: Reliability · Looks · Price · Insurance</div>`;
+    ranked.forEach((car, i) => {
+      const sc = Math.round(car.score*100);
+      const col = scoreColor(car.score);
+      const badge = i < 3 ? `<div class="rank-badge">${medals[i]}</div>` : `<div class="rank-num">#${i+1}</div>`;
+      const thumb = car.image ? `<img src="${car.image}" alt="${car.name}"/>` : `🚗`;
+      html += `
+        <div class="car-card ${i===0?'top':''}">
+          ${badge}
+          <div class="car-thumb">${thumb}</div>
+          <div class="car-info">
+            <div class="car-name">${car.name}</div>
+            <div class="car-details">
+              ${car.price?`<span>💰 $${Number(car.price).toLocaleString()}</span>`:''}
+              <span>✨ ${car.looks}/10</span>
+              <span>🔧 ${car.reliability}</span>
+              <span>🛡️ ${car.insurance}</span>
+            </div>
+          </div>
+          <div class="score-block">
+            <div class="score-num" style="color:${col}">${sc}</div>
+            <div class="score-word">SCORE</div>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:${sc}%;background:linear-gradient(90deg,${col},#7c3aed)"></div></div>
+          </div>
+          <div class="card-actions">
+            <button class="edit-btn" onclick="editCar(${car.origIdx})">Edit</button>
+            <button class="del-btn" onclick="deleteCar(${car.origIdx})">Remove</button>
+          </div>
+        </div>`;
+    });
+    html += `<div class="legend"><span>📊 Weights:</span><span>🔧 Reliability 40%</span><span>✨ Looks 30%</span><span>💰 Price 20%</span><span>🛡️ Insurance 10%</span></div>`;
+    list.innerHTML = html;
+  }
+
+  function openForm() {
+    editingIdx = null; pendingImage = null;
+    document.getElementById('fName').value='';
+    document.getElementById('fPrice').value='';
+    document.getElementById('fLooks').value=5;
+    document.getElementById('looksVal').textContent=5;
+    document.getElementById('fRel').value='Medium';
+    document.getElementById('fIns').value='Medium';
+    document.getElementById('fImg').value='';
+    document.getElementById('imgPreview').style.display='none';
+    document.getElementById('formTitle').textContent='➕ Add a Car';
+    document.querySelector('.save-btn').textContent='Add Car';
+    document.getElementById('formCard').style.display='block';
+    document.getElementById('formCard').scrollIntoView({behavior:'smooth'});
+  }
+
+  function editCar(idx) {
+    const car = cars[idx];
+    editingIdx = idx; pendingImage = car.image || null;
+    document.getElementById('fName').value = car.name;
+    document.getElementById('fPrice').value = car.price;
+    document.getElementById('fLooks').value = car.looks;
+    document.getElementById('looksVal').textContent = car.looks;
+    document.getElementById('fRel').value = car.reliability;
+    document.getElementById('fIns').value = car.insurance;
+    document.getElementById('fImg').value = '';
+    if (car.image) { document.getElementById('imgPreview').src=car.image; document.getElementById('imgPreview').style.display='block'; }
+    else document.getElementById('imgPreview').style.display='none';
+    document.getElementById('formTitle').textContent='✏️ Edit Car';
+    document.querySelector('.save-btn').textContent='Save Changes';
+    document.getElementById('formCard').style.display='block';
+    document.getElementById('formCard').scrollIntoView({behavior:'smooth'});
+  }
+
+  function closeForm() {
+    document.getElementById('formCard').style.display='none';
+    editingIdx = null; pendingImage = null;
+  }
+
+  function handleImage(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      pendingImage = e.target.result;
+      document.getElementById('imgPreview').src = pendingImage;
+      document.getElementById('imgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function submitForm() {
+    const name = document.getElementById('fName').value.trim();
+    if (!name) { alert('Please enter a car name!'); return; }
+    const car = {
+      name, price: document.getElementById('fPrice').value,
+      looks: document.getElementById('fLooks').value,
+      reliability: document.getElementById('fRel').value,
+      insurance: document.getElementById('fIns').value,
+      image: pendingImage || ''
+    };
+    if (editingIdx !== null) cars[editingIdx] = car;
+    else cars.push(car);
+    save(); render(); closeForm();
+  }
+
+  function deleteCar(idx) {
+    if (!confirm('Remove this car?')) return;
+    cars.splice(idx, 1); save(); render();
+  }
+
+  render();
+</script>
+</body>
+</html>
